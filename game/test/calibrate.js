@@ -1,29 +1,47 @@
 /* Plays scripted strategies over many seeds and prints average outcomes.
-   node test/calibrate.js  — used to tune scenarios so that doing nothing scores poorly
-   and a thoughtful plan can earn 3 stars. Exits non-zero if a sanity check fails. */
+   node test/calibrate.js — tunes scenarios so doing nothing scores poorly, a price-only
+   exploit does not win, and a thoughtful plan can earn 3 stars. Also runs regression checks.
+   Exits non-zero if a check fails. */
 const FR = require('../engine.js');
 
 const STRATS = {
   s1: {
     nothing: {},
-    good: { 1: [{ type: 'fc', sku: 'C9', from: 1, to: 6, pct: -0.15 }, { type: 'ss', sku: 'C16', weeks: 0.6 }, { type: 'ss', sku: 'F12', weeks: 0.5 }], 2: [{ type: 'fc', sku: 'C18', from: 2, to: 6, pct: 0.08 }, { type: 'ss', sku: 'C9', weeks: 0.7 }], 3: [{ type: 'fc', sku: 'B12', from: 4, to: 5, pct: 0.4 }] }
+    bloat: { 1: [{ type: 'ss', sku: 'C16', weeks: 3 }, { type: 'ss', sku: 'C18', weeks: 3 }, { type: 'ss', sku: 'F12', weeks: 3 }] },
+    good: {
+      1: [{ type: 'collab', sku: 'C9' }, { type: 'fc', sku: 'C9', from: 1, to: 6, pct: -0.15 }, { type: 'ss', sku: 'C16', weeks: 0.8 }],
+      2: [{ type: 'ss', sku: 'F12', weeks: 0.7 }, { type: 'weekend', group: 'cup', mode: 'short' }, { type: 'ss', sku: 'C18', weeks: 1.2 }],
+      3: [{ type: 'fc', sku: 'B12', from: 4, to: 5, pct: 0.4 }, { type: 'fc', sku: 'C18', from: 3, to: 6, pct: 0.12 }, { type: 'weekend', group: 'foam', mode: 'short' }]
+    }
   },
   s2: {
     nothing: {},
+    price: { 1: [{ type: 'price', fam: 'foam', pct: 0.1 }, { type: 'price', fam: 'clear', pct: 0.1 }] },
     good: {
-      1: [{ type: 'fc', sku: 'C16', from: 5, to: 6, pct: 1.5 }, { type: 'prebuild', sku: 'C16', qty: 9000, until: 5 }, { type: 'weekend', group: 'cup', mode: 'sat' }],
-      2: [{ type: 'overflow', pallets: 150 }, { type: 'fc', sku: 'C18', from: 6, to: 6, pct: 0.25 }],
-      4: [{ type: 'weekend', group: 'cup', mode: 'satsun' }],
-      7: [{ type: 'weekend', group: 'cup', mode: 'none' }]
+      1: [{ type: 'collab', sku: 'C16' }, { type: 'fc', sku: 'C16', from: 5, to: 6, pct: 1.45 }, { type: 'prebuild', sku: 'C16', qty: 9000, until: 5 }],
+      2: [{ type: 'weekend', group: 'cup', mode: 'sat' }, { type: 'fc', sku: 'C18', from: 6, to: 6, pct: 0.15 }, { type: 'overflow', pallets: 150 }],
+      4: [{ type: 'premium', on: true }, { type: 'fc', sku: 'C16', from: 7, to: 7, pct: -0.18 }],
+      5: [{ type: 'weekend', group: 'cup', mode: 'none' }],
+      7: [{ type: 'premium', on: false }]
     }
   },
   s3: {
     nothing: {},
+    price: { 1: [{ type: 'price', fam: 'party', pct: 0.1 }, { type: 'price', fam: 'clear', pct: 0.1 }, { type: 'price', fam: 'foam', pct: 0.1 }] },
     good: {
-      1: [{ type: 'lock' }, { type: 'railcars', n: 2 }],
-      2: [{ type: 'price', fam: 'party', pct: 0.06 }, { type: 'price', fam: 'clear', pct: 0.06 }, { type: 'altgrade' }],
-      3: [{ type: 'spot', lb: 60000 }, { type: 'price', fam: 'foam', pct: 0.05 }],
-      4: [{ type: 'spot', lb: 60000 }]
+      1: [{ type: 'railcars', n: 1 }],
+      2: [{ type: 'resinpri', to: 'margin' }, { type: 'spot', lb: 80000, if: 'storm' }, { type: 'altgrade', if: 'storm' }],
+      3: [{ type: 'price', fam: 'party', pct: 0.08, if: 'storm' }, { type: 'price', fam: 'clear', pct: 0.05, if: 'storm' }, { type: 'spot', lb: 80000, if: 'storm' }],
+      4: [{ type: 'spot', lb: 80000, if: 'storm' }],
+      5: [{ type: 'spot', lb: 60000, if: 'storm' }]
+    }
+  },
+  s4: {
+    nothing: {},
+    good: {
+      1: [{ type: 'rebuild' }, { type: 'weekend', group: 'cup', mode: 'sat' }],
+      3: [{ type: 'weekend', group: 'cup', mode: 'none' }],
+      4: [{ type: 'fc', sku: 'C16', from: 6, to: 8, pct: 0.1 }]
     }
   }
 };
@@ -31,7 +49,11 @@ const STRATS = {
 function play(scn, plan, seed) {
   const st = FR.newGame(scn, seed);
   while (!st.done) {
-    (plan[st.week] || []).forEach(a => { const e = FR.apply(st, a); if (e) throw new Error(scn + ' w' + st.week + ' ' + JSON.stringify(a) + ': ' + e); });
+    (plan[st.week] || []).forEach(a => {
+      if (a.if === 'storm' && !st.storm) return;
+      const b = Object.assign({}, a); delete b.if;
+      const e = FR.apply(st, b); if (e) throw new Error(scn + ' w' + st.week + ' ' + JSON.stringify(a) + ': ' + e);
+    });
     FR.endWeek(st);
   }
   return FR.score(st);
@@ -39,19 +61,62 @@ function play(scn, plan, seed) {
 
 const f = (x, d = 1) => x.toFixed(d);
 let bad = 0;
+const results = {};
 for (const scn of Object.keys(STRATS)) {
   for (const [name, plan] of Object.entries(STRATS[scn])) {
-    const N = 40, acc = { total: 0, stars: 0, fill: 0, otif: 0, inv: 0, gm: 0, cpc: 0, cash: 0, gp: 0 };
+    const N = 40, acc = { total: 0, stars: 0, fill: 0, otif: 0, inv: 0, profit: 0, cpc: 0, cash: 0 };
     const starHist = [0, 0, 0, 0];
     for (let seed = 1; seed <= N; seed++) {
       const s = play(scn, plan, seed);
       acc.total += s.total; acc.stars += s.stars; starHist[s.stars]++;
-      acc.fill += s.t.fill * 100; acc.otif += s.t.otif * 100; acc.inv += s.t.invDays; acc.gm += s.t.gm * 100; acc.cpc += s.t.cpc; acc.gp += s.t.gp; acc.cash += s.t.cash;
+      acc.fill += s.t.fill * 100; acc.otif += s.t.otif * 100; acc.inv += s.t.invDays; acc.profit += s.t.profit; acc.cpc += s.t.cpc; acc.cash += s.t.cash;
     }
     Object.keys(acc).forEach(k => acc[k] /= N);
-    console.log(`${scn} ${name.padEnd(8)} score ${f(acc.total, 0)} stars ${f(acc.stars, 2)} [${starHist.join('/')}] fill ${f(acc.fill)} otif ${f(acc.otif)} inv ${f(acc.inv)} gm ${f(acc.gm)} gp ${f(acc.gp / 1e6, 3)}M cpc ${f(acc.cpc, 2)} cash ${f(acc.cash / 1e6, 2)}M`);
-    if (name === 'good' && acc.stars < 1.5) { console.log('  ! good strategy should usually earn 2+ stars'); bad++; }
-    if (name === 'nothing' && acc.stars > 1.5) { console.log('  ! doing nothing should not earn 2+ stars'); bad++; }
+    results[scn + name] = acc;
+    console.log(`${scn} ${name.padEnd(8)} score ${f(acc.total, 0)} stars ${f(acc.stars, 2)} [${starHist.join('/')}] fill ${f(acc.fill)} otif ${f(acc.otif)} inv ${f(acc.inv)} profit ${f(acc.profit / 1e3, 0)}k cpc ${f(acc.cpc, 2)} cash ${f(acc.cash / 1e6, 2)}M`);
+    if (name === 'good' && acc.stars < 1.8) { console.log('  ! good strategy should average about 2+ stars'); bad++; }
+    if (name !== 'good' && acc.stars > (scn === 's1' || scn === 's2' ? 1.3 : 1.7)) { console.log('  ! ' + name + ' strategy should not average more than about 1 star'); bad++; }
   }
+  const g = results[scn + 'good'], n = results[scn + 'nothing'];
+  if (g.total < n.total + (scn === 's3' ? 400 : 700)) { console.log(`  ! ${scn}: good play should clearly beat doing nothing`); bad++; }
 }
+
+/* regression checks from playtest round 1 */
+const chk = (ok, msg) => { if (!ok) { console.log('  ! regression: ' + msg); bad++; } };
+{
+  const st = FR.newGame('s2', 4242);
+  const base = FR.outlook(st).cup[1].cap;
+  FR.apply(st, { type: 'weekend', group: 'cup', mode: 'temps' });
+  FR.endWeek(st);
+  chk(FR.outlook(st).cup[2].cap > base, 'temp crew must add capacity');
+}
+{
+  const st = FR.newGame('s2', 4242);
+  FR.apply(st, { type: 'weekend', group: 'cup', mode: 'satsun' }); FR.apply(st, { type: 'prebuild', sku: 'C16', qty: 20000, until: 5 });
+  let limited = false; while (!st.done) { const r = FR.endWeek(st); if (r.resinLimited) limited = true; }
+  chk(!limited, 'resin must never limit a scenario without a sourcing lever');
+}
+{
+  const st = FR.newGame('s3', 5);
+  FR.apply(st, { type: 'railcars', n: 1 }); FR.apply(st, { type: 'railcars', n: 2 });
+  chk(st.resin.rail.reduce((a, o) => a + o.lb, 0) === 3 * FR.K.railcar, 'railcar orders must add up');
+}
+{
+  const st = FR.newGame('s1', 9); FR.apply(st, { type: 'ss', sku: 'C16', weeks: 1 }); FR.apply(st, { type: 'ss', sku: 'C18', weeks: 1 }); FR.apply(st, { type: 'ss', sku: 'C9', weeks: 1 });
+  chk(!FR.compare(st, { type: 'ss', sku: 'F12', weeks: 1.5 }).error, 'preview must work with 0 actions left');
+}
+{
+  const st = FR.newGame('s2', 1); FR.apply(st, { type: 'collab', sku: 'C16' });
+  chk(FR.undo(st) === null, 'customer read cannot be undone');
+}
+{
+  const a = FR.newGame('s3', 77), b = FR.newGame('s3', 77);
+  [a, b].forEach(st => { FR.apply(st, { type: 'lock' }); while (!st.done) FR.endWeek(st); });
+  chk(JSON.stringify(FR.score(a)) === JSON.stringify(FR.score(b)), 'same seed and actions must give the same result');
+}
+{
+  let hits = 0; for (let s = 1; s <= 200; s++) if (FR.newGame('s3', s).storm) hits++;
+  chk(hits > 100 && hits < 160, 'storm should hit about 65% of seeds (got ' + hits + '/200)');
+}
+console.log(bad ? bad + ' check(s) failed' : 'all checks passed');
 process.exit(bad ? 1 : 0);
