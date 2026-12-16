@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="0" fill="#fff6ef"/>
+  <ellipse cx="256" cy="440" rx="118" ry="18" fill="#000" opacity=".12"/>
+  <!-- cup body: tapered, red outside -->
+  <path d="M128 118 L384 118 L346 430 Q256 446 166 430 Z" fill="#d92b2b"/>
+  <!-- shading on the right side -->
+  <path d="M300 118 L384 118 L346 430 Q322 434 296 436 Z" fill="#a81d1d" opacity=".55"/>
+  <!-- highlight on the left -->
+  <path d="M160 140 L186 140 L204 410 L184 408 Z" fill="#fff" opacity=".22"/>
+  <!-- grip ridges -->
+  <path d="M146 262 Q256 276 366 262" stroke="#a81d1d" stroke-width="9" fill="none" stroke-linecap="round"/>
+  <path d="M152 300 Q256 314 361 300" stroke="#a81d1d" stroke-width="9" fill="none" stroke-linecap="round"/>
+  <!-- white rim with inner opening -->
+  <ellipse cx="256" cy="118" rx="140" ry="30" fill="#fff"/>
+  <ellipse cx="256" cy="118" rx="140" ry="30" fill="none" stroke="#e8dcd2" stroke-width="5"/>
+  <ellipse cx="256" cy="121" rx="122" ry="21" fill="#f3e9e2"/>
+</svg>

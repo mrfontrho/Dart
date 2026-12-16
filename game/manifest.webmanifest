@@ -1,0 +1,17 @@
+{
+  "name": "Fill Rate: supply chain sim",
+  "short_name": "Fill Rate",
+  "description": "Run planning for a cup plant. Forecast, inventory, labor, price and resin decisions, scored on service, profit and cash.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#d92b2b",
+  "theme_color": "#d92b2b",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
