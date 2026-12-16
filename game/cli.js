@@ -29,7 +29,7 @@ function status(st) {
   out.push('ITEMS (cases): id | on hand | cover wks | safety stock wks | plan fc this wk (stat fc) | backlog | last fill | forecast adj by week | prebuild | price/case | forecast accuracy');
   FR.skuView(st).forEach(v => {
     const adj = Object.entries(v.adj).filter(([, a]) => a).map(([w, a]) => `w${w}:${a >= 0 ? '+' : ''}${Math.round(a * 100)}%`).join(' ');
-    out.push(`  ${v.id} ${v.short} | ${n(v.onHand)} | ${v.cover.toFixed(2)} | ${v.ss} | ${n(v.fc)} (${n(v.stat)}) | ${n(v.backlog)} | ${v.lastFill == null ? '-' : pct(v.lastFill)} | ${adj || '-'} | ${v.prebuild ? n(v.prebuild.qty) + ' until w' + v.prebuild.until : '-'} | $${v.price.toFixed(2)} | ${v.acc ? 'WMAPE ' + pct(v.acc.wmape) + ' bias ' + pct(v.acc.bias) + ' suggest ss ' + v.acc.suggestSS : '-'}${v.intel ? ' | INTEL: ' + v.intel.note : ''}`);
+    out.push(`  ${v.id} ${v.short} | ${n(v.onHand)} | ${v.cover.toFixed(2)} | ${v.ss} | ${n(v.fc)} (${n(v.stat)}) | ${n(v.backlog)} | ${v.lastFill == null ? '-' : pct(v.lastFill)} | ${adj || '-'} | ${v.prebuild ? n(v.prebuild.qty) + ' until w' + v.prebuild.until : '-'} | $${v.price.toFixed(2)} | ${v.acc ? 'WMAPE ' + pct(v.acc.wmape) + ' (stat ' + pct(v.acc.statWmape) + ') bias ' + pct(v.acc.bias) + (v.acc.suggestSS != null ? ' suggest ss ' + v.acc.suggestSS : '') : '-'}${v.intel ? ' | INTEL: ' + v.intel.note : ''}`);
   });
   const ol = FR.outlook(st);
   ['cup', 'foam'].forEach(g => out.push(`OUTLOOK ${FR.GROUPS[g].name} (plan fc / capacity, cases/wk): ` + ol[g].map(r => `w${r.w} ${n(r.plan)}/${n(r.cap)}${r.shipped != null ? ' shipped ' + n(r.shipped) : ''}`).join(' | ')));
@@ -48,12 +48,12 @@ const LEVERS = `Actions (each uses 1 of 3 weekly actions). JSON forms:
             {"type":"prebuild","sku":"C16","qty":10000,"until":5}  (build extra cases above target before week 'until'; qty 0 cancels)
             {"type":"overflow","pallets":300}                       (pre-book outside storage from next week: $7/pallet/wk vs $12 spot + handling)
             {"type":"cycle","group":"cup","every":2}               (run each item every 1 or 2 weeks: fewer changeovers, more cycle stock)
- labor:     {"type":"weekend","group":"cup","mode":"sat"}          (mode none|short|sat|satsun|temps; temps start next week)
-            {"type":"pm","group":"cup"}                            ($6k, 12h/line now, lower breakdown odds 4 weeks)
-            {"type":"dcshift","on":true} {"type":"premium","on":true}  (DC weekend shift +25% dock capacity; premium carriers)
-            {"type":"rebuild"} {"type":"spares"} {"type":"copack","on":true}  (line 2 reliability scenario only)
- price:     {"type":"price","fam":"party","pct":0.05}              (fam party|clear|foam, -0.05..0.10, 3 weeks notice; 2 during a resin shock)
             {"type":"allocate","to":"retail"}                      (who ships first when short: prorata|retail|fs)
+ labor:     {"type":"weekend","group":"cup","mode":"sat"}          (mode none|short|sat|satsun|temps; temps start next week)
+            {"type":"pm","group":"cup"}                            ($4k, 8h/line now, lower breakdown odds 4 weeks)
+            {"type":"dcshift","on":true} {"type":"premium","on":true}  (DC weekend shift +25% dock capacity; premium carriers)
+            {"type":"rebuild"} {"type":"spares"} {"type":"copack","on":true}  (line 2 scenario only; a line still failing at the end is charged against profit)
+ price:     {"type":"price","fam":"party","pct":0.05}              (fam party|clear|foam, -0.05..0.10, 3 weeks notice; 2 during a resin shock)
  sourcing:  {"type":"spot","lb":100000} {"type":"railcars","n":2} {"type":"lock"} {"type":"altgrade"} {"type":"resinpri","to":"margin"} (prorata|margin|party)
 SKUs: ${FR.SKUS.map(s => s.id + '=' + s.name).join(', ')}`;
 
@@ -71,11 +71,11 @@ switch (cmd) {
     if (!r) { console.log('Scenario already finished.'); break; }
     const T = FR.targetsOf(st);
     console.log(`== WEEK ${r.week} RESULTS\n` + kpiLine(r, T));
-    console.log(`Revenue ${M(r.revenue)} | materials ${M(r.cogsVar)} | maint ${M(r.maint)} | DC ${M(r.dcCost + r.handling)} | carrying ${M(r.holding)} | freight ${M(r.freight)} | storage ${M(r.storage)} | fines ${M(r.fines)} | labor ${M(r.labor)} | lost cases ${n(r.lostCases)}`);
+    console.log(`Revenue ${M(r.revenue)} | materials ${M(r.cogsVar)} | maint ${M(r.maint)} | DC ${M(r.dcCost + r.handling)} | carrying ${M(r.holding)} | freight ${M(r.freight)} | storage ${M(r.storage)} | fines ${M(r.fines)} | labor ${M(r.labor)} | lost cases ${n(Math.max(0, r.lostCases))}`);
     console.log('Per item: ' + FR.SKUS.map(s => { const x = r.skus[s.id]; return `${s.id} dem ${n(x.demand)} plan ${n(x.plan)} ship ${n(x.shipped)} fill ${pct(x.fill)}`; }).join(' | '));
     console.log(`Lines: cup util ${pct(r.groups.cup.util)} (${r.groups.cup.mode}${r.groups.cup.brk ? ', breakdown ' + r.groups.cup.brk + 'h' : ''}${r.groups.cup.rebuild ? ', rebuild ' + r.groups.cup.rebuild + 'h' : ''}) | foam util ${pct(r.groups.foam.util)} (${r.groups.foam.mode}${r.groups.foam.brk ? ', breakdown ' + r.groups.foam.brk + 'h' : ''})${r.lateFrac > 0.01 ? ' | ' + pct(r.lateFrac) + ' late at docks' : ''}${r.resinLimited ? ' | RESIN LIMITED' : ''}`);
     console.log('COACH: ' + r.coach.join(' / '));
-    if (st.done) { const s = FR.score(st); console.log(`\n== SCENARIO COMPLETE: score ${s.total} / 10000, stars ${s.stars}/3${st.storm != null ? (st.storm ? ' (storm hit)' : ' (storm missed)') : ''}\n` + kpiLine(s.t, s.T)); }
+    if (st.done) { const s = FR.score(st); console.log(`\n== SCENARIO COMPLETE: score ${s.total} / 10000, stars ${s.stars}/3${s.t.relCost ? ' | line 2 still failing: ' + M(s.t.relCost) + ' charged to profit' : ''}${s.parts.cash.gated ? ' | fill >2 pts under target: inventory and cash credit capped' : ''}${st.storm != null ? (st.storm ? ' (storm hit)' : ' (storm missed)') : ''}\n` + kpiLine(s.t, s.T)); }
     else console.log('\n' + status(st));
     break;
   }

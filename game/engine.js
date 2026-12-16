@@ -20,7 +20,7 @@ const K = {
   holdRate: 0.25 / 52, overflowSpot: 12, overflowBooked: 7, overflowHandling: 9,
   resinPrice: 0.95, contractLb: 210000, resinFlex: 1.3, silo: 450000, railcar: 190000, railcarWeek: 1050,
   spotPremium: 1.18, spotMax: 120000, tempRate: 36, tempTrain: 900, finePct: 0.03,
-  carrierOT: 0.985, startCash: 3000000, actions: 3, dockCap: 26000, dcShift: 8500, pmCost: 6000,
+  carrierOT: 0.985, startCash: 3000000, actions: 3, dockCap: 18500, dcShift: 8500, pmCost: 4000,
   brkBase: 0.09, brkStreak: 0.03, brkPM: 0.02, arWeeks: 4, apWeeks: 4, noticeWeeks: 3,
   rebuildCost: 38000, rebuildHours: 48, sparesCost: 9000, copackCases: 2500, copackPremium: 8.5
 };
@@ -35,7 +35,7 @@ const SCENARIOS = [
     levers: ['forecast', 'inventory', 'labor'],
     story: 'It is a quiet stretch after the Super Bowl. Inventory is out of balance: the 16 oz cup has about a week of cover, while 9 oz clear cups and foam bowls sit at 4–5 weeks. Every item has the same 1.0 week safety stock, however volatile it is, and the cup lines are running a full 24/5 schedule.',
     hint: 'Set safety stock by each item\'s volatility, watch forecast accuracy, and question the statistical forecast when actuals keep missing in one direction. If the lines have little to make, a 4-day week saves labor.',
-    targets: { fill: 98.5, otif: 96.2, invDays: 13.8, profit: 740000, cpc: 31.3, cash: 2930000 },
+    targets: { fill: 98.4, otif: 96.2, invDays: 13.6, profit: 760000, cpc: 30.95, cash: 3720000 },
     startCover: { C16: 1.1, C18: 1.1, C9: 4.5, F12: 1.2, B12: 4.0 },
     season: {}, lifts: [], warehouse: 1100,
     shifts: [{ sku: 'C9', from: 1, mult: 0.85, intel: 'Your distributor lost a school-district contract in January. Expect 9 oz clear orders to run about 15% under last year from here on.' },
@@ -50,7 +50,7 @@ const SCENARIOS = [
     levers: ['forecast', 'inventory', 'labor', 'price'],
     story: 'Your biggest retailer confirmed a July 4th feature: end caps and a circular ad on 16 oz party cups in weeks 5 and 6. Sales says plan for +180%. The retailer funds the feature with 8% off invoice and price is locked until it ends; if you ship under 95% of feature orders in a week, it charges back $60k of ad funding. Summer is already lifting party cups, the cup lines run 24/5, and the DC has 950 pallet slots.',
     hint: 'The cup lines cannot make a 2.5× week. Build ahead in weeks 1–4, add weekend shifts, and watch warehouse space and dock capacity. The statistical forecast does not know about the promotion: you have to add it.',
-    targets: { fill: 95.5, otif: 91.5, invDays: 14, profit: 1100000, cpc: 32.5, cash: 2600000 },
+    targets: { fill: 95.5, otif: 90, invDays: 14, profit: 1050000, cpc: 32.6, cash: 3350000 },
     startCover: { C16: 1.3, C18: 1.2, C9: 1.3, F12: 1.2, B12: 1.3 },
     season: { party: [1.10, 1.15, 1.20, 1.25, 1.30, 1.35, 1.10, 1.00], clear: [1.10, 1.10, 1.15, 1.20, 1.20, 1.25, 1.10, 1.00], foam: [0.95, 0.92, 0.90, 0.90, 0.88, 0.88, 0.90, 0.92] },
     promoPenalty: { sku: 'C16', weeks: [5, 6], minFill: 0.95, charge: 60000 },
@@ -85,15 +85,15 @@ const SCENARIOS = [
     id: 's4', name: 'Line 2 keeps going down', tier: 'Core', weeks: 8, startLabel: 'Apr 6',
     levers: ['forecast', 'inventory', 'labor'],
     story: 'Cup line 2 has stopped three times in five weeks: the trim press cam follower keeps failing and the sheet clamp drifts out of tolerance. Each stop costs 18–48 hours, and maintenance says the odds keep rising until someone fixes the root cause. Spring demand is building toward Memorial Day, and the 16 oz cup already runs tight.',
-    hint: 'Preventive maintenance helps a little; it does not fix a worn press. A rebuild costs a week of line 2 downtime now to stop the losses later. Spare parts shorten every stop. A co-packer can cover 16 oz cups at a premium while you sort it out. Safety stock is your buffer against unreliable supply.',
-    targets: { fill: 97, otif: 94, invDays: 13, profit: 1230000, cpc: 31.6, cash: 2800000 },
+    hint: 'Preventive maintenance slows the wear for a few weeks; it does not fix a worn press. A rebuild costs two days of line 2 now to stop the losses later, and the plant has to keep running after week 8: a line still failing at the end is charged against your profit. Spare parts shorten each stop until it is fixed. A co-packer can cover 16 oz cups at a premium while you sort it out. Safety stock is your buffer against unreliable supply.',
+    targets: { fill: 97, otif: 94, invDays: 13, profit: 1200000, cpc: 31.6, cash: 3550000 },
     startCover: { C16: 1.1, C18: 1.2, C9: 1.3, F12: 1.3, B12: 1.3 },
     season: { party: [1.12, 1.18, 1.24, 1.30, 1.36, 1.40, 1.44, 1.48], clear: [1.05, 1.08, 1.10, 1.12, 1.14, 1.16, 1.18, 1.20], foam: [1, 1, 1, 1, 1, 1, 1, 1] },
     lifts: [], warehouse: 1100,
-    reliability: { group: 'cup', p: 0.55, grow: 0.06, min: 18, max: 48 },
+    reliability: { group: 'cup', p: 0.55, grow: 0.07, min: 18, max: 48 },
     events: [
-      { week: 1, title: 'Maintenance report on line 2', body: 'The cam follower and clamp are worn. Parts for a full rebuild are on the shelf. A rebuild takes line 2 down for 48 hours next week; after that, stops should fall to normal. Until then, expect a stop most weeks, and longer ones as wear gets worse.', fx: {} },
-      { week: 4, title: 'Memorial Day orders open', body: 'Retail orders for 16 and 18 oz cups for the Memorial Day weekend (week 8) are coming in about 10% above forecast.', fx: { trueLift: { sku: 'C16', weeks: [6, 7, 8], mult: 1.1 } } }
+      { week: 1, title: 'Maintenance report on line 2', body: 'The cam follower and clamp are worn. Parts for a full rebuild are on the shelf. A rebuild takes line 2 down for 48 hours next week; after that, stops should fall to normal. Until then, expect a stop most weeks, and longer ones as wear gets worse. Separately, the spare cam followers and clamp kits that would shorten each repair are not in stock.', fx: {} },
+      { week: 4, title: 'Memorial Day orders open', body: 'Retail orders for 16 oz cups for the Memorial Day run-up (weeks 6–8) are coming in about 10% above forecast. 18 oz orders look normal.', fx: { trueLift: { sku: 'C16', weeks: [6, 7, 8], mult: 1.1 } } }
     ]
   }
 ];
@@ -106,7 +106,7 @@ function rng(seed) {
 function gauss(r) { let u = 0, v = 0; while (!u) u = r(); while (!v) v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
 function arNoise(R, cv, n) {
   const rho = 0.45, out = []; let z = gauss(R);
-  for (let i = 0; i < n; i++) { if (i) z = rho * z + Math.sqrt(1 - rho * rho) * gauss(R); out.push(Math.min(2.2, Math.max(0.45, Math.exp(cv * z - cv * cv / 2)))); }
+  for (let i = 0; i < n; i++) { if (i) z = rho * z + Math.sqrt(1 - rho * rho) * gauss(R); out.push(Math.min(1.7, Math.max(0.5, Math.exp(cv * z - cv * cv / 2)))); }
   return out;
 }
 
@@ -147,14 +147,14 @@ function newGame(scnId, seed) {
   Object.keys(FAMS).forEach(f => { st.prices[f] = 0; });
   SKUS.forEach(s => {
     const fc = s.base * season(scn, s, 1);
-    st.skus[s.id] = { onHand: r0(fc * (scn.startCover[s.id] || 1.2)), backlog: 0, ss: 1.0, prebuild: null, fcAdj: {}, avgStd: stdCost(s, K.resinPrice), avgVar: varCost(s, K.resinPrice, K.scrap), baseMult: 1, baseHist: [] };
+    st.skus[s.id] = { onHand: r0(fc * (scn.startCover[s.id] || 1.2)), backlog: 0, ss: 1.0, prebuild: null, fcAdj: {}, avgStd: stdCost(s, K.resinPrice), avgVar: varCost(s, K.resinPrice, K.scrap), baseMult: 1, baseHist: [], lvl: 1 };
   });
   const use = weeklyResinUse();
   st.resin.onHand = r0(0.8 * use);
   st.resin.ordered = use;
   const baseRev = SKUS.reduce((a, s) => a + s.base * season(scn, s, 1) * s.price, 0);
   for (let i = 0; i < K.arWeeks; i++) st.ar.push(baseRev);
-  for (let i = 0; i < K.apWeeks; i++) st.ap.push(use * K.resinPrice);
+  for (let i = 0; i < K.apWeeks; i++) st.ap.push(scn.levers.includes('sourcing') ? use * K.resinPrice : 0);
   pushEvents(st);
   return st;
 }
@@ -172,7 +172,8 @@ function priceMult(st, s, w, known) { return Math.pow(1 + effPrice(st, s.fam, w,
 function baseMultAt(st, s, known) { let m = 1; st.skus[s.id].baseHist.forEach(h => { if (!known || h.from + 2 <= known) m *= h.mult; }); return m; }
 
 /* statistical forecast: knows season; learns price changes and share losses 2 weeks after they happen; knows nothing of promos or hidden shifts */
-function statFc(st, s, w) { const scn = scnOf(st); return s.base * baseMultAt(st, s, st.week) * season(scn, s, w) * priceMult(st, s, w, st.week); }
+/* the statistical forecast also learns slowly from actuals (exponential smoothing on a level factor) */
+function statFc(st, s, w) { const scn = scnOf(st); return s.base * baseMultAt(st, s, st.week) * season(scn, s, w) * priceMult(st, s, w, st.week) * (st.skus[s.id].lvl || 1); }
 function planFc(st, s, w) { const a = st.skus[s.id].fcAdj[w] || 0; return statFc(st, s, w) * (1 + a); }
 function trueMult(st, s, w) {
   const scn = scnOf(st);
@@ -201,9 +202,10 @@ function ssTarget(st, s, w) { const k = st.skus[s.id]; return (k.ss + (st.cycle[
 function breakdownOdds(st, g, w) {
   const scn = scnOf(st), rel = scn.reliability, L = st.labor[g];
   let p = K.brkBase + K.brkStreak * L.streak;
+  if (rel && rel.group === g && st.rel.rebuildWeek === w) return 0;
   if (rel && rel.group === g && !(st.rel.fixedFrom && w >= st.rel.fixedFrom)) {
     p = rel.p + rel.grow * (w - 1) + K.brkStreak * L.streak;
-    if (st.pmUntil[g] >= w) p *= 0.8;
+    if (st.pmUntil[g] >= w) p *= 0.6;
   } else if (st.pmUntil[g] >= w) p = K.brkPM;
   return Math.min(0.95, p);
 }
@@ -216,12 +218,12 @@ function groupCapacity(st, g, w, expected) {
   if (mode === 'satsun') { sched += 48 * G.lines; labor += 24 * G.lines * G.labor * 1.5 + 24 * G.lines * G.labor * 2; }
   if (mode === 'temps') {
     const age = w - L.tempsFrom;
-    ramp = age <= 0 ? 0.55 : age === 1 ? 0.75 : 0.9;
+    ramp = age <= 0 ? 0.65 : age === 1 ? 0.8 : 0.9;
     temp = 48 * G.lines;
     sched += temp;
     labor += temp * G.crew * K.tempRate;
   }
-  const pm = st.pmNow[g] && w === st.week ? 12 * G.lines : 0;
+  const pm = st.pmNow[g] && w === st.week ? 8 * G.lines : 0;
   const rebuild = rel && rel.group === g && st.rel.rebuildWeek === w ? K.rebuildHours : 0;
   const fatigue = Math.min(0.08, Math.max(0, L.streak - 2) * 0.02);
   const oee = G.oee - fatigue;
@@ -230,7 +232,7 @@ function groupCapacity(st, g, w, expected) {
   let hrs;
   if (rel && rel.group === g && !(st.rel.fixedFrom && w >= st.rel.fixedFrom)) hrs = r0((rel.min + d[1] * (rel.max - rel.min)) * (1 + 0.04 * (w - 1)));
   else hrs = r0(8 + d[1] * 22);
-  if (st.rel && st.rel.spares) hrs = r0(hrs * 0.5);
+  if (st.rel && st.rel.spares && rel && rel.group === g && !(st.rel.fixedFrom && w >= st.rel.fixedFrom)) hrs = r0(hrs * 0.7);
   const brk = expected ? (rel && rel.group === g ? r0(p * hrs) : 0) : (d[0] < p ? hrs : 0);
   const av = expected ? 0.985 : st.rand.avail[w];
   const gs = SKUS.filter(s => s.grp === g);
@@ -265,11 +267,22 @@ function simulateWeek(st, opts) {
       const just = justified(st, f, w);
       const excess = Math.max(0, np - Math.max(st.prices[f], just));
       if (excess > 0.005) {
-        SKUS.filter(s => s.fam === f).forEach(s => { const m = 1 - Math.min(0.2, excess * 1.5 * s.retail); st.skus[s.id].baseMult *= m; st.skus[s.id].baseHist.push({ from: w, mult: m }); });
+        SKUS.filter(s => s.fam === f).forEach(s => { const m = 1 - Math.min(0.2, excess * (1.5 * s.retail + 0.8 * (1 - s.retail))); st.skus[s.id].baseMult *= m; st.skus[s.id].baseHist.push({ from: w, mult: m }); });
         res.priceBacklash = (res.priceBacklash || []).concat({ fam: f, excess });
       }
     }
     st.prices[f] = np;
+    /* a surcharge left in place after resin eases: buyers notice after 2 weeks */
+    if (!expected && st.flags.shock && np > 0) {
+      const over = np - justified(st, f, w);
+      st.overStreak = st.overStreak || {};
+      st.overStreak[f] = over > 0.02 ? (st.overStreak[f] || 0) + 1 : 0;
+      if (st.overStreak[f] >= 2) {
+        st.overStreak[f] = 0;
+        SKUS.filter(s => s.fam === f).forEach(s => { const m = 1 - Math.min(0.1, over * 0.5 * (1.5 * s.retail + 0.8 * (1 - s.retail))); st.skus[s.id].baseMult *= m; st.skus[s.id].baseHist.push({ from: w, mult: m }); });
+        res.priceBacklash = (res.priceBacklash || []).concat({ fam: f, excess: over, stale: true });
+      }
+    }
   });
 
   /* MRP: tiers are [next-week demand gap, firm pre-build, safety stock top-up] */
@@ -364,7 +377,7 @@ function simulateWeek(st, opts) {
   ['cup', 'foam'].forEach(g => { const G = res.groups[g]; const gs = SKUS.filter(s => s.grp === g); const tp = gs.reduce((a, s) => a + plan[s.id], 0); const ratio = tp > 0 ? gs.reduce((a, s) => a + plan[s.id] * factor[s.id], 0) / tp : 1; G.usedHours *= ratio; G.util = G.capHours > 0 ? G.usedHours / G.capHours : 0; });
 
   /* demand and shipping */
-  let ordered = 0, shipped = 0, revenue = 0, cogsStd = 0, cogsVar = 0, fines = 0, otifCases = 0, lostCases = 0, lostMargin = 0, pallShip = 0;
+  let ordered = 0, filled = 0, shipped = 0, revenue = 0, cogsStd = 0, cogsVar = 0, fines = 0, otifCases = 0, lostCases = 0, lostMargin = 0, pallShip = 0;
   const lastPal = st.history.length ? st.history[st.history.length - 1].pallets / scn.warehouse : 0.6;
   const cong = Math.max(0, Math.min(1.5, (lastPal - 0.85) / 0.15));
   const dockCap = K.dockCap * (st.dc.shift ? 1.25 : 1);
@@ -394,18 +407,22 @@ function simulateWeek(st, opts) {
     const otifR = Math.pow(fR, 1.6) * onTime, otifF = Math.pow(fF, 1.6) * onTime;
     const fine = R * (1 - otifR) * k.avgStd * K.finePct;
     k.backlog = newBack;
-    ordered += ord; shipped += shp; revenue += rev; cogsStd += shp * k.avgStd; cogsVar += shp * k.avgVar; fines += fine; otifCases += R * otifR + F * otifF;
+    const newShare = ord > 0 ? d / ord : 1;
+    ordered += d; filled += shp * newShare; shipped += shp; revenue += rev; cogsStd += shp * k.avgStd; cogsVar += shp * k.avgVar; fines += fine; otifCases += (R * otifR + F * otifF) * newShare;
     lostCases += lost; lostMargin += lost * (list - k.avgVar);
     pallShip += Math.ceil(shp / s.perPallet);
-    res.skus[s.id] = Object.assign(res.skus[s.id], { demand: d, ordered: ord, shipped: shp, short: ord - shp, lost, fill, fillR: fR, fillF: fF, otif: ord > 0 ? (R * otifR + F * otifF) / ord : 1, fine, rev, plan: planFc(st, s, w), backlog: newBack, price: list });
+    res.skus[s.id] = Object.assign(res.skus[s.id], { demand: d, ordered: ord, shipped: shp, short: ord - shp, lost, fill, fillR: fR, fillF: fF, otif: ord > 0 ? (R * otifR + F * otifF) / ord : 1, fine, rev, plan: planFc(st, s, w), stat: statFc(st, s, w), backlog: newBack, price: list });
     if (!expected) {
+      const event = scn.lifts.some(l => l.sku === s.id && (l.weeks.includes(w) || (l.dip && l.dip.week === w) || (l.cannib && l.cannib.sku === s.id && l.weeks.includes(w)))) || st.mods.trueLift.some(l => l.sku === s.id && l.weeks.includes(w)) || (st.bullwhip[s.id] && st.bullwhip[s.id].week === w);
+      const sf = statFc(st, s, w);
+      if (!event && sf > 0) k.lvl = Math.max(0.7, Math.min(1.4, (k.lvl || 1) * (0.85 + 0.15 * d / sf)));
       if (fill < 0.9 && s.retail >= 0.4) st.bullwhip[s.id] = { week: w + 1, mult: 1.12, then: true };
       else if (st.bullwhip[s.id] && st.bullwhip[s.id].then && st.bullwhip[s.id].week === w) st.bullwhip[s.id] = { week: w + 1, mult: 0.93 };
       [['F', fF, 0.92, 1 - s.retail, 'distributor'], ['R', fR, 0.90, s.retail, 'retail']].forEach(([c, f, lim, share, who]) => {
         const key = s.id + c;
         if (share >= 0.3 && f < lim) st.lowStreak[key] = (st.lowStreak[key] || 0) + 1; else st.lowStreak[key] = 0;
-        if (st.lowStreak[key] >= 2 && !st.shareLost[key]) {
-          st.shareLost[key] = w; const m = 1 - 0.07 * share; k.baseMult *= m; k.baseHist.push({ from: w + 1, mult: m });
+        if (st.lowStreak[key] >= 2 && !st.shareLost[key] && st.shareLost[s.id + 'wk'] !== w) {
+          st.shareLost[key] = w; st.shareLost[s.id + 'wk'] = w; const m = 1 - 0.07 * share; k.baseMult *= m; k.baseHist.push({ from: w + 1, mult: m });
           res.shareLoss = (res.shareLoss || []).concat({ id: s.id, who });
         }
       });
@@ -425,7 +442,7 @@ function simulateWeek(st, opts) {
 
   /* promotion compliance chargeback */
   const pp = scn.promoPenalty;
-  if (pp && pp.weeks.includes(w) && res.skus[pp.sku].fillR < pp.minFill) { fines += pp.charge; res.promoMiss = pp; }
+  if (pp && pp.weeks.includes(w) && res.skus[pp.sku].fillR * onTime < pp.minFill) { fines += pp.charge; res.promoMiss = pp; }
 
   /* this week's production arrives at the DC */
   SKUS.forEach(s => {
@@ -473,7 +490,7 @@ function simulateWeek(st, opts) {
   Object.assign(res, {
     ordered, shipped, revenue, cogs: cogsStd + variance, cogsStd, cogsVar, variance, fines, freight, storage, handling, holding, railFee, labor, training, maint, dcCost, copackCost,
     receiptsLb, resinUsed, resinOnHand: st.resin.onHand, resinIndex: st.resin.index, resinAlloc: st.resin.alloc, resinAvg: st.resin.avgCost, spotCost, contractCost,
-    fill: ordered ? shipped / ordered : 1, otif: ordered ? otifCases / ordered : 1, otifCases, onTime, lateFrac, cong, lostCases, lostMargin, gp, gm: revenue ? gp / revenue : 0, profit,
+    fill: ordered ? filled / ordered : 1, filled, otif: ordered ? otifCases / ordered : 1, otifCases, onTime, lateFrac, cong, lostCases, lostMargin, gp, gm: revenue ? gp / revenue : 0, profit,
     cpc: shipped ? (cogsVar + labor + K.overhead + training + maint + dcCost + freight + storage + handling + railFee + holding) / shipped : 0,
     invCases, invValue: invValueStd, invDays: fwd ? invCases / fwd : 0, pallets, warehouse: cap, overflow: over, cash: st.cash, cashIn, cashOut, dockCap
   });
@@ -503,7 +520,7 @@ function pushEvents(st) {
 }
 
 /* ---------- Actions ---------- */
-const LEVER_OF = { ss: 'inventory', prebuild: 'inventory', overflow: 'inventory', cycle: 'inventory', fc: 'forecast', collab: 'forecast', weekend: 'labor', pm: 'labor', dcshift: 'labor', premium: 'labor', rebuild: 'labor', spares: 'labor', copack: 'labor', price: 'price', allocate: 'price', spot: 'sourcing', railcars: 'sourcing', lock: 'sourcing', altgrade: 'sourcing', resinpri: 'sourcing' };
+const LEVER_OF = { ss: 'inventory', prebuild: 'inventory', overflow: 'inventory', cycle: 'inventory', fc: 'forecast', collab: 'forecast', weekend: 'labor', pm: 'labor', dcshift: 'labor', premium: 'labor', rebuild: 'labor', spares: 'labor', copack: 'labor', price: 'price', allocate: 'inventory', spot: 'sourcing', railcars: 'sourcing', lock: 'sourcing', altgrade: 'sourcing', resinpri: 'sourcing' };
 function leverAvailable(st, lever) { return scnOf(st).levers.includes(lever); }
 const isInt = x => Number.isInteger(x);
 
@@ -530,7 +547,7 @@ function validate(st, a, ignoreActions) {
     case 'dcshift': case 'premium': if (typeof a.on !== 'boolean') return 'Choose on or off.'; if (st.dc[a.type === 'dcshift' ? 'shift' : 'premium'] === a.on) return 'That is already set.'; break;
     case 'rebuild': if (st.rel.rebuildWeek != null) return 'The line 2 rebuild is already scheduled.'; if (w >= st.weeks) return 'Too late to rebuild in this scenario.'; break;
     case 'spares': if (st.rel.spares) return 'Spare parts are already on site.'; break;
-    case 'copack': if (typeof a.on !== 'boolean') return 'Choose on or off.'; if (st.rel.copackOn === a.on) return 'That is already set.'; break;
+    case 'copack': if (typeof a.on !== 'boolean') return 'Choose on or off.'; if (st.rel.copackOn === a.on) return 'That is already set.'; if (!a.on && st.rel.copackMin && w < st.rel.copackMin) return 'The co-pack contract runs at least 3 weeks of deliveries, until week ' + st.rel.copackMin + '.'; break;
     case 'price': {
       if (!FAMS[a.fam]) return 'Pick a product family.';
       if (!fin(a.pct) || a.pct < -0.05 || a.pct > 0.10) return 'Price change must be between −5% and +10%.';
@@ -568,12 +585,12 @@ function apply(st, a, record, ignoreActions) {
       else { L.mode = a.mode; L.pendingTemps = null; }
       break;
     }
-    case 'pm': st.pmNow[a.group] = true; st.pmUntil[a.group] = w + 4; break;
+    case 'pm': st.pmNow[a.group] = true; st.pmUntil[a.group] = w + 3; break;
     case 'dcshift': st.dc.shift = a.on; break;
     case 'premium': st.dc.premium = a.on; break;
     case 'rebuild': st.rel.rebuildWeek = w + 1; st.rel.fixedFrom = w + 2; st._maintDueAt = w + 1; break;
     case 'spares': st.rel.spares = true; st._maintDue = (st._maintDue || 0) + K.sparesCost; break;
-    case 'copack': st.rel.copackOn = a.on; if (a.on && st.rel.copackFrom == null) st.rel.copackFrom = w + 2; break;
+    case 'copack': st.rel.copackOn = a.on; if (a.on) { st.rel.copackFrom = w + 2; st.rel.copackMin = w + 5; } else { st.rel.copackFrom = null; st.rel.copackMin = null; } break;
     case 'price': st.priceQueue.push({ fam: a.fam, pct: a.pct, eff: w + noticeWeeks(st) }); break;
     case 'allocate': st.allocPri = a.to; break;
     case 'resinpri': st.resin.pri = a.to; break;
@@ -672,7 +689,16 @@ function endWeek(st) {
 function endCheck(st) {
   let short = 0, need = 0;
   SKUS.forEach(s => { const n = 0.9 * planFc(st, s, st.week); need += n; short += Math.max(0, n - st.skus[s.id].onHand); });
-  return { short, need };
+  /* a line still failing at the end keeps failing: charge half the margin of the next 4 weeks' expected lost output */
+  let relCost = 0, relHours = 0;
+  const rel = scnOf(st).reliability;
+  if (rel && !(st.rel.fixedFrom && st.week >= st.rel.fixedFrom)) {
+    for (let w = st.week; w < st.week + 4; w++) relHours += breakdownOdds(st, rel.group, w) * (rel.min + rel.max) / 2 * (1 + 0.04 * (w - 1)) * (st.rel.spares ? 0.7 : 1);
+    const gs = SKUS.filter(s => s.grp === rel.group), vol = gs.reduce((a, s) => a + s.base, 0);
+    const margin = gs.reduce((a, s) => a + s.base * (s.price - st.skus[s.id].avgVar), 0) / vol;
+    relCost = r0(relHours * GROUPS[rel.group].oee * avgRate(rel.group) * margin * 0.5);
+  }
+  return { short, need, relCost, relHours: r0(relHours) };
 }
 
 /* ---------- Projection ---------- */
@@ -714,7 +740,7 @@ function compare(st, action, bands) {
     const s2 = clone(withA); s2.undo = [];
     let short = 0;
     while (!s2.done && s2.week < action.until) { startOfWeek(s2); const r = simulateWeek(s2, { expected: true }); endOfWeek(s2, r); s2.history.push(r); s2.week++; if (r.preShort && r.preShort[action.sku]) short = r.preShort[action.sku]; }
-    out.note = short > 0 ? 'About ' + short.toLocaleString('en-US') + ' cases of this pre-build will not fit in the line hours you have. Add weekend shifts or start earlier.' : 'The full pre-build fits in your line hours.';
+    out.note = short > 0 ? 'Expected case: about ' + short.toLocaleString('en-US') + ' of the ' + action.qty.toLocaleString('en-US') + ' cases will not be built by week ' + action.until + ' with the line hours you have; what does get built comes out of other items\' safety stock top-ups. Add weekend shifts or start earlier.' : 'Expected case: the full pre-build fits in your line hours.';
   }
   return out;
 }
@@ -728,8 +754,8 @@ function totals(H, end) {
   const ordered = sum('ordered') + endShort;
   const costs = sum('cogsVar') + sum('labor') + H.length * K.overhead + sum('training') + sum('maint') + sum('dcCost') + sum('freight') + sum('storage') + sum('handling') + sum('railFee') + sum('holding');
   return {
-    weeks: H.length, fill: ordered ? shipped / ordered : 1, otif: ordered ? sum('otifCases') / ordered : 1,
-    invDays: H.reduce((a, h) => a + h.invDays, 0) / H.length, gm: rev ? sum('gp') / rev : 0, gp: sum('gp'), profit: sum('profit'), cpc: shipped ? costs / shipped : 0,
+    weeks: H.length, fill: ordered ? sum('filled') / ordered : 1, otif: ordered ? sum('otifCases') / ordered : 1,
+    invDays: H.reduce((a, h) => a + h.invDays, 0) / H.length, gm: rev ? sum('gp') / rev : 0, gp: sum('gp'), profit: sum('profit') - (end && end.relCost || 0), relCost: end && end.relCost || 0, cpc: shipped ? costs / shipped : 0,
     cash: H[H.length - 1].cash, revenue: rev, fines: sum('fines'), lostCases: sum('lostCases'), lostMargin: sum('lostMargin'),
     storage: sum('storage') + sum('handling'), labor: sum('labor'), freight: sum('freight'), shipped, ordered, endShort
   };
@@ -757,6 +783,8 @@ function score(st) {
     invDays: P(15, t.invDays, T.invDays, T.invDays + 10, T.invDays - 4, t.invDays <= T.invDays),
     cash: P(10, t.cash, T.cash, T.cash - 800000, T.cash + 250000, t.cash >= T.cash)
   };
+  const gap = T.fill - t.fill * 100;
+  if (gap > 2) { const f = Math.max(0, 1 - (gap - 2) / 4); ['invDays', 'cash'].forEach(k => { parts[k].s = Math.min(parts[k].s, 70 * f); parts[k].hit = false; parts[k].gated = true; }); }
   let total = 0; Object.values(parts).forEach(p => { total += p.w * p.s; });
   const stars = (parts.fill.hit && parts.otif.hit ? 1 : 0) + (parts.profit.hit && parts.cpc.hit ? 1 : 0) + (parts.invDays.hit && parts.cash.hit ? 1 : 0);
   return { total: r0(total), stars, parts, t, T };
@@ -777,7 +805,7 @@ function coach(st, res) {
   });
   if (res.promoMiss) tips.push({ w: 2e7, text: 'You shipped under ' + r0(res.promoMiss.minFill * 100) + '% of feature orders, so the retailer charged back ' + money(res.promoMiss.charge) + ' of ad funding this week.' });
   if (res.shareLoss) res.shareLoss.forEach(x => tips.push({ w: 1e7, text: (x.who === 'retail' ? 'The retail buyer cut shelf facings on ' : 'Your distributor moved part of its ') + sku(x.id).short + (x.who === 'retail' ? '' : ' business to a competitor') + ' after two weeks of short shipments. That demand is gone for good.' }));
-  if (res.priceBacklash) res.priceBacklash.forEach(x => tips.push({ w: 1.5e7, text: 'Buyers pushed back on the ' + FAMS[x.fam].toLowerCase() + ' increase: about ' + r0(x.excess * 100) + ' points of it had no cost behind it, so some retailers gave shelf space to competitors. Demand is permanently lower.' }));
+  if (res.priceBacklash) res.priceBacklash.forEach(x => tips.push({ w: 1.5e7, text: x.stale ? 'Resin has eased but your ' + FAMS[x.fam].toLowerCase() + ' price has not: it sits about ' + r0(x.excess * 100) + ' points above what resin justifies, and buyers are moving volume to competitors. Bring the surcharge down.' : 'Buyers pushed back on the ' + FAMS[x.fam].toLowerCase() + ' increase: about ' + r0(x.excess * 100) + ' points of it had no cost behind it, so some retailers gave shelf space to competitors. Demand is permanently lower.' }));
   if (res.preShort) Object.entries(res.preShort).forEach(([id, q]) => tips.push({ w: 25000 + q, text: 'Your ' + sku(id).short + ' pre-build fell ' + q.toLocaleString('en-US') + ' cases behind this week: the lines were full. Add weekend hours or the build will not be there when you need it.' }));
   ['cup', 'foam'].forEach(g => {
     const G = res.groups[g];
@@ -822,10 +850,21 @@ function outlook(st) {
 
 function accuracy(st, id) {
   const H = st.history; if (!H.length) return null;
-  let ad = 0, d = 0, b = 0, sq = 0;
-  H.forEach(h => { const x = h.skus[id]; ad += Math.abs(x.demand - x.plan); d += x.demand; b += x.plan - x.demand; sq += ((x.demand - x.plan) / Math.max(1, x.plan)) ** 2; });
+  let ad = 0, d = 0, b = 0, sq = 0, ads = 0, bs = 0;
+  H.forEach(h => { const x = h.skus[id], sf = x.stat != null ? x.stat : x.plan; ad += Math.abs(x.demand - x.plan); ads += Math.abs(x.demand - sf); d += x.demand; b += x.plan - x.demand; bs += sf - x.demand; sq += ((x.demand - x.plan) / Math.max(1, x.plan)) ** 2; });
   const sigma = Math.sqrt(sq / H.length);
-  return { wmape: d ? ad / d : 0, bias: d ? b / d : 0, weeks: H.length, suggestSS: Math.round(Math.min(3, Math.max(0.2, 1.1 * (H.length >= 3 ? sigma : sku(id).cv))) * 10) / 10 };
+  /* demand risk over the 2 weeks between deciding and shipping (errors run in streaks), plus supply risk from an unreliable line */
+  const s = sku(id), sup = supplySigma(st, s);
+  const ss = H.length >= 3 ? Math.round(Math.min(3, Math.max(0.2, 1.65 * Math.sqrt(2.9 * sigma * sigma + sup * sup))) * 10) / 10 : null;
+  return { wmape: d ? ad / d : 0, bias: d ? b / d : 0, statWmape: d ? ads / d : 0, statBias: d ? bs / d : 0, weeks: H.length, suggestSS: ss, supply: sup > 0.01 };
+}
+/* weekly output swing from breakdowns on an item's lines, as a share of that group's planned volume */
+function supplySigma(st, s) {
+  const scn = scnOf(st), rel = scn.reliability;
+  if (!rel || rel.group !== s.grp || (st.rel.fixedFrom && st.week >= st.rel.fixedFrom)) return 0;
+  const w = st.week, p = breakdownOdds(st, s.grp, w), hrs = (rel.min + rel.max) / 2 * (1 + 0.04 * (w - 1)) * (st.rel.spares ? 0.7 : 1);
+  const vol = SKUS.filter(x => x.grp === s.grp).reduce((a, x) => a + planFc(st, x, w), 0);
+  return vol ? Math.sqrt(p * (1 - p)) * hrs * GROUPS[s.grp].oee * avgRate(s.grp) / vol : 0;
 }
 
 function skuView(st) {

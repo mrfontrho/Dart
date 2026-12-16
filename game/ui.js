@@ -11,9 +11,9 @@ const sgn = p => (p > 0 ? '+' : p < 0 ? '−' : '') + Math.abs(Math.round(p * 10
 
 const LEVERS = {
   forecast: { n: 'Forecast', i: 'F', d: 'Override the statistical forecast or ask the customer for a read' },
-  inventory: { n: 'Inventory', i: 'I', d: 'Safety stock, pre-builds, run cycles and overflow storage' },
+  inventory: { n: 'Inventory & allocation', i: 'I', d: 'Safety stock, pre-builds, run cycles, overflow and who ships first when short' },
   labor: { n: 'Labor & logistics', i: 'L', d: 'Shifts, maintenance, DC shifts and carriers' },
-  price: { n: 'Price & customers', i: 'P', d: 'Price changes with notice, and who ships first when short' },
+  price: { n: 'Price', i: 'P', d: 'Price changes and surcharges, with notice to customers' },
   sourcing: { n: 'Resin sourcing', i: 'R', d: 'Spot buys, railcars, price locks, alternate grades and priority' }
 };
 /* key, label, format, direction (1 = higher is better) */
@@ -107,7 +107,7 @@ function home() {
     <div class="sec">Scenarios</div>${cards}${locked}
     <div class="cd"><h3>Have a challenge code?</h3><p class="mute">A friend's code gives you the exact same demand and surprises.</p>
       <form id="cform" style="display:flex;gap:8px"><input id="code" type="text" placeholder="S2-48213" aria-label="Challenge code" autocomplete="off"><button class="btn k" style="width:auto;padding:0 18px">Play</button></form></div>
-    <details class="cd"><summary>How scoring works</summary><p class="mute" style="margin-top:6px">Six measures are scored against the scenario's targets: fill rate 20%, OTIF 15%, operating profit 25%, cost per case 15%, inventory days 15%, ending cash 10%. Hitting a target earns 70 of 100 points for that measure; beating it earns more. One star each for service (fill and OTIF), finance (profit and cost per case) and working capital (inventory days and cash).</p><p class="mute">Profit is scored on variable costing after a 25%-a-year carrying charge on inventory, so building stock you do not need never looks like profit. The P&amp;L also shows the standard-cost gross profit your finance team would report.</p><p class="mute">Customers pay about 4 weeks after you ship, and contract resin is paid about 4 weeks after it arrives; spot resin and co-packing are paid at once.</p></details>
+    <details class="cd"><summary>How scoring works</summary><p class="mute" style="margin-top:6px">Six measures are scored against the scenario's targets: fill rate 20%, OTIF 15%, operating profit 25%, cost per case 15%, inventory days 15%, ending cash 10%. Hitting a target earns 70 of 100 points for that measure; beating it earns more. One star each for service (fill and OTIF), finance (profit and cost per case) and working capital (inventory days and cash).</p><p class="mute">Profit is scored on variable costing after a 25%-a-year carrying charge on inventory, so building stock you do not need never looks like profit. Running out is not lean either: if fill ends more than 2 points under target, inventory and cash earn little credit. The P&amp;L also shows the standard-cost gross profit your finance team would report.</p><p class="mute">Customers pay about 4 weeks after you ship, and contract resin is paid about 4 weeks after it arrives; spot resin and co-packing are paid at once.</p></details>
     <p class="mute" style="font-size:13px;text-align:center">Arrow &amp; Duet is a fictional company. Numbers are realistic placeholders.</p>
   </div>`;
 }
@@ -162,7 +162,7 @@ function relCard(st) {
   if (r.copackOn) bits.push('Co-packer on: ' + n0(FR.K.copackCases) + ' cases a week of 16 oz' + (r.copackFrom > st.week ? ' from week ' + r.copackFrom : ''));
   const stops = st.history.filter(h => h.groups.cup.brk > 0).length;
   return `<div class="cd ${fixed ? '' : 'dark'}"><h3 ${fixed ? '' : 'style="color:#fff"'}>Line 2 reliability</h3>
-    <p><b style="font-size:22px">${odds}%</b> chance of a stop this week${fixed ? '' : '. Each stop costs ' + (r.spares ? '9–24' : '18–48') + '+ hours and the odds rise every week until the root cause is fixed'}.</p>
+    <p><b style="font-size:22px">${odds}%</b> chance of a stop this week${fixed ? '' : '. Each stop costs ' + (r.spares ? '13–34' : '18–48') + '+ hours and the odds rise every week until the root cause is fixed'}.</p>
     <p class="mute">${stops} stop${stops === 1 ? '' : 's'} so far this scenario.${bits.length ? ' ' + bits.join(' · ') + '.' : ''}</p></div>`;
 }
 function resinCard(st) {
@@ -192,7 +192,7 @@ function tower() {
     ${relCard(st)}${resinCard(st)}
     <div class="cd"><h3>Cup lines · plan vs capacity (cases)</h3>${outlookSvg(ol.cup, 'Cup lines plan versus capacity by week')}
       <p class="mute" style="font-size:13px"><span style="color:#d92b2b">■</span> your plan <span style="color:#2457e6">━</span> capacity with current shifts${st.rel ? ' and expected stops' : ''} <span style="color:#1c1917">■</span> shipped · past weeks show demand in grey.</p>
-      ${gapCup.length ? `<p><b>Plan exceeds capacity in ${gapCup.join(', ')}.</b> Production made this week ships next week.</p>` : '<p class="mute">Production made this week ships next week.</p>'}</div>
+      ${st.week === st.weeks ? '<p><b>Last week of the scenario:</b> what the lines make now ships after it ends. Only stock on hand, allocation and logistics matter for this week\'s customers.</p>' : gapCup.length ? `<p><b>Plan exceeds capacity in ${gapCup.join(', ')}.</b> Production made this week ships next week.</p>` : '<p class="mute">Production made this week ships next week.</p>'}</div>
     <div class="cd"><h3>Foam line · plan vs capacity (cases)</h3>${outlookSvg(ol.foam, 'Foam line plan versus capacity by week')}</div>
     ${al.length ? `<div class="cd dark"><h3 style="color:#fff">${al.length} alert${al.length > 1 ? 's' : ''}</h3>${al.map(a => `<div>• ${a}</div>`).join('')}</div>` : ''}
     ${last ? `<div class="coach"><div class="av">M</div><div><b>Coach Maya on last week</b><ul>${last.coach.map(c => `<li>${c}</li>`).join('')}</ul></div></div>` : ''}
@@ -213,6 +213,7 @@ function weekChips(key, sel, from, to) { let h = ''; for (let w = from; w <= to;
 function optChips(key, sel, list, fmt) { return `<div class="chips">${list.map(v => chip(sel === v, `data-a="f" data-k="${key}" data-v="${v}" ${typeof v === 'number' ? 'data-num="1"' : ''}`, fmt ? fmt(v) : v)).join('')}</div>`; }
 function groupChips(F) { return `<div class="chips">${chip(F.group === 'cup', 'data-a="f" data-k="group" data-v="cup"', 'Cup lines (2)')}${chip(F.group === 'foam', 'data-a="f" data-k="group" data-v="foam"', 'Foam line')}</div>`; }
 const opt = (F, key, k, t, c, p, tags) => `<button class="opt ${F[key] === k ? 'on' : ''}" aria-pressed="${F[key] === k}" data-a="f" data-k="${key}" data-v="${k}"><span class="row"><span>${t}</span><span>${c}</span></span><p>${p}</p>${tags || ''}</button>`;
+const linesFull = g => { const h = S.st.history[S.st.history.length - 1]; return !!(h && h.groups[g].constrained[2]); };
 const avgRate = g => { const gs = FR.SKUS.filter(s => s.grp === g); return gs.reduce((a, s) => a + s.base, 0) / gs.reduce((a, s) => a + s.base / s.rate, 0); };
 
 function leverScreen() {
@@ -241,13 +242,13 @@ function leverScreen() {
   }
   if (L === 'inventory') {
     F.sub = F.sub || 'ss'; F.sku = F.sku || 'C16';
-    form += `<div class="chips">${sub('ss', 'Safety stock')}${sub('pre', 'Pre-build')}${sub('cyc', 'Run cycle')}${sub('ovf', 'Overflow space')}</div>`;
+    form += `<div class="chips">${sub('ss', 'Safety stock')}${sub('pre', 'Pre-build')}${sub('cyc', 'Run cycle')}${sub('ovf', 'Overflow space')}${sub('alloc', 'Allocation')}</div>`;
     if (F.sub === 'ss' || F.sub === 'pre') form += `<div class="cd"><h3>Item</h3>${skuChips(F.sku)}</div>`;
     const s = FR.sku(F.sku), k = st.skus[F.sku];
     if (F.sub === 'ss') {
       const acc = FR.accuracy(st, F.sku);
       F.weeks = F.weeks == null ? k.ss : F.weeks;
-      form += `<div class="cd"><h3>${s.name}</h3><p class="mute">Now ${k.ss} weeks of the statistical forecast. Weekly swing ±${Math.round(s.cv * 100)}%.${acc ? ` Your forecast error so far suggests about <b>${acc.suggestSS} wk</b> for a ~98% fill.` : ''} What you make this week ships next week.</p>
+      form += `<div class="cd"><h3>${s.name}</h3><p class="mute">Now ${k.ss} weeks of the statistical forecast. Weekly swing ±${Math.round(s.cv * 100)}%.${acc && acc.suggestSS != null ? ` Your forecast error${acc.supply ? ' and line 2\'s stops' : ''} so far suggest about <b>${acc.suggestSS} wk</b> for ~98% fill.` : ' A suggestion appears after 3 weeks of actuals.'} What you make this week ships next week.${linesFull(s.grp) ? ' <b>The ' + (s.grp === 'cup' ? 'cup lines' : 'foam line') + ' had no spare hours last week, so more safety stock will not get built without more capacity.</b>' : ''}</p>
         <div class="rangew"><input id="ssw" type="range" min="0" max="4" step="0.1" value="${F.weeks}" aria-label="Safety stock weeks"><span class="big">${(+F.weeks).toFixed(1)} wk</span></div></div>`;
       action = { type: 'ss', sku: F.sku, weeks: +(+F.weeks).toFixed(1) };
     } else if (F.sub === 'pre') {
@@ -262,6 +263,13 @@ function leverScreen() {
         opt(F, 'every', 1, 'Run every item every week', co + ' h changeovers', 'Small, frequent runs. Less cycle stock, more hours lost to changeovers.') +
         opt(F, 'every', 2, 'Run each item every other week', Math.round(co / 2) + ' h changeovers', 'Longer runs free about ' + Math.round(co / 2) + ' line hours a week, but you hold about half a week more stock of every item.');
       action = { type: 'cycle', group: F.group, every: +F.every };
+    } else if (F.sub === 'alloc') {
+      F.to = F.to || (st.allocPri === 'prorata' ? 'retail' : 'prorata');
+      form += `<div class="cd"><p class="mute">When an item is short, who gets it first? Retail fines late and short cases and cuts shelf space after two bad weeks; distributors move business to competitors.</p></div>` +
+        opt(F, 'to', 'prorata', 'Pro-rata', st.allocPri === 'prorata' ? 'current' : '', 'Every customer gets the same share of what you have.') +
+        opt(F, 'to', 'retail', 'Retail first', st.allocPri === 'retail' ? 'current' : '', 'Protects OTIF fines and shelf space. Distributors absorb the shortage.') +
+        opt(F, 'to', 'fs', 'Foodservice first', st.allocPri === 'fs' ? 'current' : '', 'Protects distributor relationships. Retail fines rise.');
+      action = { type: 'allocate', to: F.to };
     } else {
       F.pallets = F.pallets == null ? st.overflowBooked : F.pallets;
       const last = st.history[st.history.length - 1];
@@ -292,12 +300,12 @@ function leverScreen() {
       const rel = st.rel, odds = g => Math.round(FR.breakdownOdds(st, g, w) * 100);
       F.m = F.m || 'pm';
       form += `<div class="cd"><p class="mute">Breakdown odds this week: cup lines ${odds('cup')}%, foam line ${odds('foam')}%.</p></div>`;
-      form += opt(F, 'm', 'pm', 'Preventive maintenance', '$6,000 + 12 h/line', rel ? 'Takes 12 hours a line this week. Cuts stop odds by a fifth for four weeks; it does not fix a worn press.' : 'Takes 12 hours a line this week. Cuts breakdown odds to about 2% for four weeks.');
+      form += opt(F, 'm', 'pm', 'Preventive maintenance', '$' + n0(FR.K.pmCost) + ' + 8 h/line', rel ? 'Takes 8 hours a line this week. Cuts line 2\'s stop odds by 40% for four weeks; it does not fix the worn press.' : 'Takes 8 hours a line this week. Cuts breakdown odds to about 2% for four weeks.');
       if (F.m === 'pm') form += groupChips(F);
       if (rel) {
-        form += opt(F, 'm', 'rebuild', 'Rebuild line 2', '$38,000 + 48 h', 'Line 2 down 48 hours next week. Fixes the root cause: stops fall to normal from the week after.' + (rel.rebuildWeek != null ? ' <b>Already scheduled.</b>' : ''), '<span class="tag cg">Root cause</span><span class="tag cb">Lost hours now</span>');
-        form += opt(F, 'm', 'spares', 'Stock critical spares', '$9,000', 'Cam followers and clamp kits on site. Every stop runs about half as long.' + (rel.spares ? ' <b>Already on site.</b>' : ''), '<span class="tag cg">Shorter stops</span>');
-        form += opt(F, 'm', 'copack', rel.copackOn ? 'Stop co-packing' : 'Sign a co-packer', '+$' + FR.K.copackPremium.toFixed(2) + '/case', n0(FR.K.copackCases) + ' cases a week of 16 oz cups from an outside plant, starting in 2 weeks. Paid on delivery.', '<span class="tag cg">Capacity</span><span class="tag cb">Margin</span>');
+        form += opt(F, 'm', 'rebuild', 'Rebuild line 2', '$38,000 + 48 h', 'Line 2 down 48 hours next week (no other stops that week). Fixes the root cause: stops fall to normal from the week after. A line still failing at the end of the scenario is charged against profit.' + (rel.rebuildWeek != null ? ' <b>Already scheduled.</b>' : ''), '<span class="tag cg">Root cause</span><span class="tag cb">Lost hours now</span>');
+        form += opt(F, 'm', 'spares', 'Stock critical spares', '$9,000', 'Cam followers and clamp kits on site. Each line 2 stop runs about 30% shorter until the press is fixed.' + (rel.spares ? ' <b>Already on site.</b>' : ''), '<span class="tag cg">Shorter stops</span>');
+        form += opt(F, 'm', 'copack', rel.copackOn ? 'Stop co-packing' : 'Sign a co-packer', '+$' + FR.K.copackPremium.toFixed(2) + '/case', n0(FR.K.copackCases) + ' cases a week of 16 oz cups from an outside plant, starting in 2 weeks, at least 3 weeks of deliveries. Paid on delivery.', '<span class="tag cg">Capacity</span><span class="tag cb">Margin</span>');
       }
       action = F.m === 'pm' ? { type: 'pm', group: F.group } : F.m === 'copack' ? { type: 'copack', on: !rel.copackOn } : { type: F.m };
     } else {
@@ -310,9 +318,7 @@ function leverScreen() {
     }
   }
   if (L === 'price') {
-    F.sub = F.sub || 'price';
-    form += `<div class="chips">${sub('price', 'Price change')}${sub('alloc', 'Allocation')}</div>`;
-    if (F.sub === 'price') {
+    {
       F.fam = F.fam || 'party'; F.pct = F.pct == null ? 0.03 : F.pct;
       const s0 = FR.SKUS.find(s => s.fam === F.fam), el = s0.el * (st.flags.shock ? 0.4 : 1), nw = FR.noticeWeeks(st), just = FR.justified(st, F.fam);
       form += `<div class="cd"><h3>Product family</h3><div class="chips">${Object.entries(FR.FAMS).map(([k, v]) => chip(F.fam === k, `data-a="f" data-k="fam" data-v="${k}"`, v)).join('')}</div>
@@ -320,13 +326,6 @@ function leverScreen() {
         <div class="cd"><h3>Price change</h3>${optChips('pct', F.pct, [-0.05, -0.03, 0, 0.03, 0.05, 0.08, 0.1], sgn)}
         <p class="mute" style="margin-top:6px">Volume moves about ${Math.abs(el * 5).toFixed(1)}% for every 5% of price${st.flags.shock ? ' (muted because competitors face the same resin costs)' : ''}. ${just > 0 ? 'Resin adds about <b>' + pc(just, 0) + '</b> to this family\'s cost now; buyers accept that much, and punish anything above it.' : 'Buyers push back on increases with no cost behind them and move shelf space to competitors.'}</p></div>`;
       action = { type: 'price', fam: F.fam, pct: F.pct };
-    } else {
-      F.to = F.to || (st.allocPri === 'prorata' ? 'retail' : 'prorata');
-      form += `<div class="cd"><p class="mute">When an item is short, who gets it first? Retail fines late and short cases and cuts shelf space after two bad weeks; distributors move business to competitors.</p></div>` +
-        opt(F, 'to', 'prorata', 'Pro-rata', st.allocPri === 'prorata' ? 'current' : '', 'Every customer gets the same share of what you have.') +
-        opt(F, 'to', 'retail', 'Retail first', st.allocPri === 'retail' ? 'current' : '', 'Protects OTIF fines and shelf space. Distributors absorb the shortage.') +
-        opt(F, 'to', 'fs', 'Foodservice first', st.allocPri === 'fs' ? 'current' : '', 'Protects distributor relationships. Retail fines rise.');
-      action = { type: 'allocate', to: F.to };
     }
   }
   if (L === 'sourcing') {
@@ -386,7 +385,8 @@ function items() {
   const v = FR.skuView(S.st);
   return `<div class="sec">Items · cases</div>` + v.map(x => {
     const s = FR.sku(x.id), a = x.acc;
-    const accLine = a ? `<p style="font-size:13px;margin-top:6px">Forecast accuracy: <b>${pc(1 - a.wmape, 0)}</b> (WMAPE ${pc(a.wmape, 0)}) · bias <span class="${Math.abs(a.bias) > 0.08 ? 'dn' : ''}">${a.bias >= 0 ? 'over' : 'under'} ${pc(Math.abs(a.bias), 0)}</span> · suggested safety stock ${a.suggestSS} wk</p>` : '<p class="mute" style="font-size:13px;margin-top:6px">Forecast accuracy appears after week 1.</p>';
+    const fva = a ? a.statWmape - a.wmape : 0;
+    const accLine = a ? `<p style="font-size:13px;margin-top:6px">Your plan's error (WMAPE): <b>${pc(a.wmape, 0)}</b> vs statistical ${pc(a.statWmape, 0)} · ${Math.abs(fva) < 0.005 ? 'no overrides yet' : `<span class="${fva > 0 ? 'up' : 'dn'}">${fva > 0 ? '✓ your overrides helped' : '✗ your overrides hurt'} ${pc(Math.abs(fva), 0)}</span>`} · bias <span class="${Math.abs(a.bias) > 0.08 ? 'dn' : ''}">${a.bias >= 0 ? 'over' : 'under'} ${pc(Math.abs(a.bias), 0)}</span>${a.suggestSS != null ? ' · suggested safety stock ' + a.suggestSS + ' wk' : ''}</p>` : '<p class="mute" style="font-size:13px;margin-top:6px">Forecast accuracy appears after week 1.</p>';
     return `<div class="cd"><div style="display:flex;justify-content:space-between;gap:8px"><h3>${x.name}</h3><span class="tag ${x.cover < 0.8 || x.cover > 2.5 ? 'cb' : 'cg'}">${x.cover < 0.8 ? '✗ ' : x.cover > 2.5 ? '! ' : '✓ '}${x.cover.toFixed(1)} wk cover</span></div>
       <table><tr><th>On hand</th><th>Plan this wk</th><th>Safety stock</th><th>Last fill</th></tr><tr><td>${n0(x.onHand)}</td><td>${n0(x.fc)}${Math.abs(x.fc - x.stat) > 1 ? `<br><span class="mute">stat ${n0(x.stat)}</span>` : ''}</td><td>${x.ss} wk</td><td>${x.lastFill == null ? '–' : pc(x.lastFill)}</td></tr></table>
       ${accLine}
@@ -459,6 +459,10 @@ function score() {
   const st = S.st, sc = FR.score(st), scn = FR.scnOf(st), T = sc.T;
   const code = st.scn.toUpperCase() + '-' + st.seed;
   const row = (l, p, f) => `<div class="mrow"><span>${l}</span><div class="meter"><i style="width:${Math.round(p.s)}%;background:${p.hit ? 'var(--good)' : 'var(--bad)'}"></i></div><b class="${p.hit ? 'up' : 'dn'}">${p.hit ? '✓' : '✗'} ${f(p.v)}</b></div>`;
+  const gapNote = [];
+  if (sc.parts.cash.gated) gapNote.push('Fill finished more than 2 points under target, so inventory and cash earned little credit: running out is not lean.');
+  if (sc.t.relCost > 0) gapNote.push('Line 2 was still failing at the end. About ' + n0(st.endCheck.relHours) + ' hours of stops expected over the next 4 weeks cost ' + M(sc.t.relCost) + ' of profit.');
+  if (!sc.parts.profit.hit) gapNote.push('Profit missed by ' + M(T.profit - sc.parts.profit.v) + '.');
   const bd = badges(st, sc);
   return top('Scenario complete', scn.name, `<span class="pill r">${code}</span>`) + `<div class="main" id="main">
     <div class="cd" style="text-align:center">${stars(sc.stars)}<h2 style="font-size:40px;margin:4px 0">${n0(sc.total)}</h2><span class="mute">out of 10,000</span></div>
@@ -467,7 +471,7 @@ function score() {
       ${row('Fill ' + T.fill + '%', sc.parts.fill, v => v.toFixed(1) + '%')}${row('OTIF ' + T.otif + '%', sc.parts.otif, v => v.toFixed(1) + '%')}
       ${row('Profit ' + M(T.profit), sc.parts.profit, v => M(v))}${row('Cost ≤$' + T.cpc, sc.parts.cpc, v => '$' + v.toFixed(2))}
       ${row('Inv ≤' + T.invDays + ' d', sc.parts.invDays, v => v.toFixed(1))}${row('Cash ' + M(T.cash), sc.parts.cash, v => M(v))}
-      <p class="mute" style="font-size:13px">Bar length is points earned for that measure.${st.endCheck && st.endCheck.short > 1 ? ` You ended ${n0(st.endCheck.short)} cases short of next week's needs; that counted against fill.` : ''}</p></div>
+      <p class="mute" style="font-size:13px">Bar length is points earned for that measure. ${gapNote.join(' ')}${st.endCheck && st.endCheck.short > 1 ? ` You ended ${n0(st.endCheck.short)} cases short of next week's needs; that counted against fill.` : ''}</p></div>
     ${bd.length ? `<div class="cd"><h3>Badges</h3>${bd.map(b => `<span class="tag cg">${b[0]}</span>`).join('')}<p class="mute" style="font-size:13px;margin-top:4px">${bd.map(b => b[1]).join(' · ')}</p></div>` : ''}
     <div class="coach"><div class="av">M</div><div><b>The lesson</b><br>${lesson(st, sc)}</div></div>
     <div class="cd"><h3>Challenge a friend</h3><p class="mute">Send this code. They get the same demand, breakdowns and surprises.</p><div style="display:flex;gap:8px;align-items:center"><span class="big" style="text-align:left;flex:1">${code}</span><button class="btn k" style="width:auto;padding:0 18px" data-a="copy" data-c="${code}">Copy</button></div></div>
@@ -506,7 +510,14 @@ app.addEventListener('click', e => {
   if (a === 'brief') go({ screen: 'brief', pendingScn: b.dataset.s, pendingSeed: newSeed(), st: null });
   if (a === 'resume') { const sv = store.get().save; if (sv) { S.st = sv; go({ screen: 'game', tab: 'tower', lever: null, form: {} }); } }
   if (a === 'home') go({ screen: 'home', st: null, result: null });
-  if (a === 'start') startGame(S.pendingScn, S.pendingSeed);
+  if (a === 'start') {
+    const sv = store.get().save;
+    const same = sv && !sv.done && sv.scn === S.pendingScn && sv.seed === S.pendingSeed;
+    if (sv && !sv.done && !same && !S.confirmNew) { S.confirmNew = true; b.textContent = 'Replace your saved game? Tap again'; return; }
+    S.confirmNew = false;
+    if (same) { S.st = sv; go({ screen: 'game', tab: 'tower', lever: null, form: {} }); }
+    else startGame(S.pendingScn, S.pendingSeed);
+  }
   if (a === 'tab') go({ tab: b.dataset.t });
   if (a === 'lever') go({ lever: b.dataset.l, form: {} });
   if (a === 'back') go({ lever: null, form: {} });
@@ -572,7 +583,9 @@ function boot(d) {
   if (d.screen) { Object.assign(S, d); }
   else {
     const m = /^#challenge-(s[1-4])-(\d{1,9})$/i.exec(location.hash);
-    if (m) Object.assign(S, { screen: 'brief', pendingScn: m[1].toLowerCase(), pendingSeed: +m[2] });
+    const sv = store.get().save;
+    if (m && sv && sv.v === 2 && !sv.done && sv.scn === m[1].toLowerCase() && sv.seed === +m[2]) Object.assign(S, { screen: 'game', st: sv, tab: 'tower' });
+    else if (m) Object.assign(S, { screen: 'brief', pendingScn: m[1].toLowerCase(), pendingSeed: +m[2] });
   }
   if (S.st && S.st.v !== 2) S.st = null;
   if ((S.screen === 'game' || S.screen === 'results' || S.screen === 'score') && !S.st) S.screen = 'home';
