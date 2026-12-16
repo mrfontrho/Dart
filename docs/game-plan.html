@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fill Rate game plan</title>
-<meta name="claude:search" content="A design plan with phone mock-ups for Fill Rate, a mobile supply chain simulation game set in a disposable cup and food container plant. Players read a scenario, pull levers such as forecast, inventory, labor, price and portfolio, and watch fill rate, on-time delivery, inventory, cost and margin respond. The page covers the game loop, simulation engine, scenarios, scoring, sharing and build phases, like a game design document.">
+<meta name="claude:search" content="A design plan with phone mock-ups for Fill Rate, a mobile supply chain simulation game set at Arrow &amp; Duet Cup Co., a fictional disposable cup and food container maker. Players read a scenario, pull levers such as forecast, inventory, labor, price and portfolio, and watch fill rate, on-time delivery, inventory, cost and margin respond. The page covers the game loop, simulation engine, scenarios, scoring, sharing and build phases, like a game design document.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -145,15 +145,15 @@ nav.scroll a:focus-visible{outline:3px solid var(--red)}
  <div class="wrap">
   <div class="top">
    <div>
-    <span class="tag">Plan for review · nothing built yet</span>
+    <span class="tag">Plan for review · v2 · nothing built yet</span>
     <h1>Fill Rate: run a cup plant through peak season, one week at a time</h1>
-    <p style="margin-top:14px">A mobile supply chain game where every scenario is a real planning problem in a disposable cup and food container business. Players pull the levers a planner actually has (forecast, inventory, labor, price, portfolio) and watch fill rate, on-time delivery, inventory, cost and margin move together.</p>
+    <p style="margin-top:14px">A mobile supply chain game where every scenario is a real planning problem at <b>Arrow &amp; Duet Cup Co.</b>, a fictional maker of party cups, foam containers and lids. Players pull the levers a planner actually has (forecast, inventory, labor, price, portfolio) and watch fill rate, on-time delivery, inventory, cost and margin move together.</p>
    </div>
    <div class="ask">
     <b>What I need from you</b>
     <ol>
      <li>Approve or change the game loop and the 7 screens below.</li>
-     <li>Answer the 5 questions at the bottom (branding, audience, length).</li>
+     <li>Answer the 2 open questions at the bottom (length, real numbers).</li>
      <li>Say go, and I build Phase 1.</li>
     </ol>
    </div>
@@ -164,7 +164,7 @@ nav.scroll a:focus-visible{outline:3px solid var(--red)}
    <!-- 1 HOME -->
    <figure><div class="ph"><div class="sc">
     <div class="sb"><span>9:41</span><span>●●● 100%</span></div>
-    <div class="hd"><b>Fill Rate</b><span class="pill r">Lv 4 · Planner</span></div>
+    <div class="hd"><b>Arrow &amp; Duet</b><span class="pill r">Lv 4 · Planner</span></div>
     <div class="bd">
      <div class="alert"><h4>Daily challenge</h4>Snowstorm closes the Midwest DC for 3 days. Keep OTIF above 95%.<div class="chips"><span class="cg">+250 XP</span><span style="background:#3a3434;color:#fff">8 min</span></div></div>
      <div class="cd"><h4>Campaign: Peak season</h4>
@@ -197,7 +197,7 @@ nav.scroll a:focus-visible{outline:3px solid var(--red)}
       <rect x="176" y="70" width="78" height="28" rx="3" fill="#fff"/><rect x="176" y="70" width="20" height="28" fill="#d92b2b"/>
       <circle cx="190" cy="100" r="6" fill="#1c1917"/><circle cx="240" cy="100" r="6" fill="#1c1917"/>
       <path d="M210 76 l6 18 h10 l6 -18z" fill="#d92b2b"/><path d="M210 76 h22" stroke="#fff" stroke-width="2"/>
-      <text x="26" y="40" font-size="13" font-weight="700" fill="#a81d1d">Plant 2 · Thermoform</text>
+      <text x="26" y="40" font-size="13" font-weight="700" fill="#a81d1d">Arrow &amp; Duet · Plant 2</text>
      </svg>
      <div class="cd"><h4>The situation</h4>Your biggest retailer just confirmed a July 4th feature: <b>16 oz party cups at +180%</b> for weeks 4–6. Line 2 is already at 92% utilization, and polystyrene resin is up 8% this month.</div>
      <div class="cd"><h4>Win conditions</h4>
@@ -328,7 +328,7 @@ nav.scroll a:focus-visible{outline:3px solid var(--red)}
   <div><b>Simulate the week</b><span>Demand arrives with noise; production, shipping and costs play out.</span></div>
   <div><b>Debrief</b><span>Results, cost bridge, coach note. Curveballs land here.</span></div>
  </div>
- <p class="note" style="margin-top:14px">The 3-action limit is the main game mechanic: real planners have limited time and approvals, and it stops players from fixing everything at once.</p>
+ <p class="note" style="margin-top:14px">Written for players with general supply chain familiarity: terms like OTIF, S&amp;OP, safety stock and ABC class are used without definitions, and the coach spends its words on tradeoffs, not vocabulary. A tap-to-define glossary sits behind any term for anyone rusty. The 3-action limit is the main game mechanic: real planners have limited time and approvals, and it stops players from fixing everything at once.</p>
 </div></section>
 
 <section class="band alt" id="levers"><div class="wrap">
@@ -419,7 +419,7 @@ margin  = revenue − cost</code></div>
 </div></section>
 
 <section class="band" id="sharing"><div class="wrap">
- <h2>Share with a link that opens on any phone</h2>
+ <h2>Share with a link that opens in any phone browser</h2>
  <div class="grid2" style="margin-top:12px">
   <div>
    <h3>How people play together</h3>
@@ -427,7 +427,7 @@ margin  = revenue − cost</code></div>
     <li><b>Challenge link:</b> sends the scenario and its random seed, so a friend faces the exact same demand and curveballs.</li>
     <li><b>Leaderboards:</b> per scenario and weekly daily-challenge board.</li>
     <li><b>Team or classroom mode:</b> an organiser picks scenarios and sees everyone's scores and decisions, useful for training new planners.</li>
-    <li><b>Install to home screen:</b> it works as a web app (PWA), so no app store is needed.</li>
+    <li><b>No install:</b> the link opens straight in the phone's browser. No app store, no sign-up to play.</li>
    </ul>
   </div>
   <div>
@@ -435,7 +435,7 @@ margin  = revenue − cost</code></div>
    <table class="stack">
     <thead><tr><th>Part</th><th>Choice</th></tr></thead>
     <tbody>
-     <tr><td>App</td><td>TypeScript web app, mobile first, installable as a PWA</td></tr>
+     <tr><td>App</td><td>TypeScript web app, mobile first, runs in any phone browser</td></tr>
      <tr><td>Engine</td><td>Pure TypeScript module, unit-tested, seeded random</td></tr>
      <tr><td>Content</td><td>Scenarios, products and events as JSON files</td></tr>
      <tr><td>Hosting</td><td>A claude.ai artifact link to start (you share it from its page); GitHub Pages or Netlify later if you want your own domain</td></tr>
@@ -457,15 +457,25 @@ margin  = revenue − cost</code></div>
 </div></section>
 
 <section class="band qs" id="questions"><div class="wrap">
- <h2>Five questions before I build</h2>
- <ol>
-  <li><b>Branding.</b> The plan uses a fictional company and generic names ("16 oz party cup") rather than Dart or Solo trademarks. If you have brand approval, real product names can be swapped in later as content. Keep it generic?</li>
-  <li><b>Audience.</b> General public learning supply chain, or new hires and students who already know some terms? This sets how much jargon and coaching to show.</li>
-  <li><b>Length.</b> Is 8 to 15 minutes per scenario right, or do you want 3-minute quick plays?</li>
-  <li><b>Real numbers.</b> Can you share realistic ranges (case prices, cost per case, line speeds, typical fill rate and OTIF targets) to calibrate the engine?</li>
-  <li><b>Sharing.</b> Is a link people open in their phone browser enough, or do you need a store app later?</li>
- </ol>
- <p>Reply with answers or changes to any screen, and I will start Phase 1.</p>
+ <h2>Decided, and two questions left</h2>
+ <div class="grid2" style="margin-top:12px">
+  <div>
+   <h3>Decided</h3>
+   <ul style="padding-left:20px;font-size:17px">
+    <li><b>Company:</b> Arrow &amp; Duet Cup Co., fictional, with generic product names ("16 oz party cup"). No real trademarks.</li>
+    <li><b>Audience:</b> players with general supply chain familiarity. Industry terms used freely; coaching focuses on tradeoffs.</li>
+    <li><b>Sharing:</b> a link that opens in the phone's browser. No app store.</li>
+   </ul>
+  </div>
+  <div>
+   <h3>Still open</h3>
+   <ol>
+    <li><b>Length.</b> Is 8 to 15 minutes per scenario right, or do you want 3-minute quick plays? If you don't mind, I'll go with 8 to 15.</li>
+    <li><b>Real numbers.</b> Can you share realistic ranges (case prices, cost per case, line speeds, typical fill rate and OTIF targets)? If not, I'll use industry-typical placeholders you can tune later.</li>
+   </ol>
+  </div>
+ </div>
+ <p style="margin-top:12px">Say go and I will start Phase 1.</p>
 </div></section>
 
 <script>
